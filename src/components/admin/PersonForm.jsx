@@ -95,18 +95,18 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
   };
 
   const availableSpouses = allPeople.filter(p => 
-    p.id !== person?.id && 
+    p._id !== person?._id && 
     p.gender !== formData.gender &&
     !p.spouse_id
   );
 
   const availableFathers = allPeople.filter(p => 
-    p.id !== person?.id && 
+    p._id !== person?._id && 
     p.gender === "male"
   );
 
   const availableMothers = allPeople.filter(p => 
-    p.id !== person?.id && 
+    p.id !== person?._id && 
     p.gender === "female"
   );
 
@@ -268,7 +268,7 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
                   <SelectContent>
                     <SelectItem value={null}>No spouse</SelectItem>
                     {availableSpouses.map(spouse => (
-                      <SelectItem key={spouse.id} value={spouse.id}>
+                      <SelectItem key={spouse._id} value={spouse._id}>
                         {spouse.first_name} {spouse.last_name}
                       </SelectItem>
                     ))}
@@ -284,7 +284,7 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
                   <SelectContent>
                     <SelectItem value={null}>No father</SelectItem>
                     {availableFathers.map(father => (
-                      <SelectItem key={father.id} value={father.id}>
+                      <SelectItem key={father._id} value={father._id}>
                         {father.first_name} {father.last_name}
                       </SelectItem>
                     ))}
@@ -300,7 +300,7 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
                   <SelectContent>
                     <SelectItem value={null}>No mother</SelectItem>
                     {availableMothers.map(mother => (
-                      <SelectItem key={mother.id} value={mother.id}>
+                      <SelectItem key={mother._id} value={mother._id}>
                         {mother.first_name} {mother.last_name}
                       </SelectItem>
                     ))}

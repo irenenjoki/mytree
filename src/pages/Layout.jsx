@@ -139,7 +139,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" />
               <h1 className="text-xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                Heritage Tree
+                Mbari Nganga Family Tree
               </h1>
             </div>
           </header>

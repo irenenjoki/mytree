@@ -38,7 +38,7 @@ export default function Members() {
   );
 
   const handlePersonClick = (person) => {
-    navigate(createPageUrl(`PersonDetails?id=${person.id}`));
+    navigate(createPageUrl(`PersonDetails?id=${person._id}`));
   };
 
   const getAge = (person) => {
@@ -143,7 +143,7 @@ export default function Members() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPeople.map((person, index) => (
               <motion.div
-                key={person.id}
+                key={person._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}

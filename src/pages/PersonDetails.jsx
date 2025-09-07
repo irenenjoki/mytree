@@ -31,7 +31,7 @@ export default function PersonDetails() {
   const loadPersonDetails = async (personId) => {
     try {
       const allPeople = await Person.list();
-      const currentPerson = allPeople.find(p => p.id === personId);
+      const currentPerson = allPeople.find(p => p._id === personId);
       
       if (!currentPerson) {
         navigate(createPageUrl("FamilyTree"));
@@ -42,13 +42,13 @@ export default function PersonDetails() {
 
       // Load related people
       if (currentPerson.spouse_id) {
-        setSpouse(allPeople.find(p => p.id === currentPerson.spouse_id));
+        setSpouse(allPeople.find(p => p._id === currentPerson.spouse_id));
       }
       if (currentPerson.father_id) {
-        setFather(allPeople.find(p => p.id === currentPerson.father_id));
+        setFather(allPeople.find(p => p._id === currentPerson.father_id));
       }
       if (currentPerson.mother_id) {
-        setMother(allPeople.find(p => p.id === currentPerson.mother_id));
+        setMother(allPeople.find(p => p._id === currentPerson.mother_id));
       }
 
       // Find children

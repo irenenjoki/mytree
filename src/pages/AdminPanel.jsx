@@ -32,7 +32,7 @@ export default function AdminPanel() {
   const handleSubmit = async (personData) => {
     try {
       if (editingPerson) {
-        await Person.update(editingPerson.id, personData);
+        await Person.update(editingPerson._id, personData);
       } else {
         await Person.create(personData);
       }
@@ -209,7 +209,7 @@ export default function AdminPanel() {
             <AnimatePresence>
               {filteredPeople.map((person, index) => (
                 <motion.div
-                  key={person.id}
+                  key={person._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
@@ -231,7 +231,7 @@ export default function AdminPanel() {
                     <Button
                       size="icon"
                       variant="destructive"
-                      onClick={() => handleDelete(person.id)}
+                      onClick={() => handleDelete(person._id)}
                       className="w-8 h-8 shadow-md"
                     >
                       <Trash2 className="w-4 h-4" />

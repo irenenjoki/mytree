@@ -7,7 +7,7 @@ export default function FamilyTree() {
   const navigate = useNavigate();
 
   const handlePersonClick = (person) => {
-    navigate(createPageUrl(`PersonDetails?id=${person.id}`));
+    navigate(createPageUrl(`PersonDetails?id=${person._id}`));
   };
 
   return (

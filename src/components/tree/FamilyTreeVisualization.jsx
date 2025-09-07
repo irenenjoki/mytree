@@ -15,7 +15,7 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
 
   const loadFamilyData = async () => {
     try {
-      const allPeople =  Person.list();
+      const allPeople =  await Person.list();
       setPeople(allPeople);
       buildFamilyTree(allPeople);
     } catch (error) {
@@ -26,7 +26,7 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
 
   const buildFamilyTree = (people) => {
     const tree = {};
-    const peopleMap = new Map(people.map(p => [p.id, p]));
+    const peopleMap = new Map(people.map(p => [p._id, p]));
     const childrenMap = new Map();
 
     // Map children to their parents
@@ -54,11 +54,11 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
     const buildNode = (person) => {
       const spouse = person.spouse_id ? peopleMap.get(person.spouse_id) : null;
       
-      let directChildren = childrenMap.get(person.id) || [];
+      let directChildren = childrenMap.get(person._id) || [];
       // If person has a spouse, also get children linked to the spouse
       if (spouse) {
         const spouseChildren = childrenMap.get(spouse.id) || [];
-        directChildren = [...new Map([...directChildren, ...spouseChildren].map(item => [item.id, item])).values()];
+        directChildren = [...new Map([...directChildren, ...spouseChildren].map(item => [item._id, item])).values()];
       }
 
       return {
@@ -114,7 +114,7 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
             {/* Children container */}
             <div className="flex items-start justify-center gap-x-12">
               {node.children.map((childNode, index) => (
-                <div key={childNode.person.id} className="flex flex-col items-center relative">
+                <div key={childNode.person._id} className="flex flex-col items-center relative">
                   {/* Vertical & Horizontal Connectors */}
                   <div className="absolute bottom-full w-full h-8 flex flex-col items-center">
                     <div 
@@ -177,7 +177,7 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
       <div className="inline-block min-w-full px-8 py-16">
         <div className="flex flex-col items-center space-y-16">
           {Object.values(familyTree).map(root => (
-            <FamilyNode key={root.person.id} node={root} />
+            <FamilyNode key={root.person._id} node={root} />
           ))}
         </div>
       </div>
