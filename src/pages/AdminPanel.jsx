@@ -21,12 +21,16 @@ export default function AdminPanel() {
 
   const loadPeople = async () => {
     try {
+      setLoading(true);
       const allPeople = await Person.list("-created_date");
       setPeople(allPeople);
     } catch (error) {
       console.error("Error loading people:", error);
     }
-    setLoading(false);
+    finally {
+      setLoading(false);
+    }
+    
   };
 
   const handleSubmit = async (personData) => {
@@ -59,6 +63,9 @@ export default function AdminPanel() {
       }
     }
   };
+
+
+  console.log(" ===== people====",people)
 
   const filteredPeople = people.filter(person => 
     `${person.first_name} ${person.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||

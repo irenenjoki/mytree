@@ -36,7 +36,7 @@ export default function FamilyTree() {
         </div>
 
         {/* Family Tree */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border" 
+        <div className="" 
              style={{ borderColor: 'var(--heritage-sage)' }}>
           <FamilyTreeVisualization onPersonClick={handlePersonClick} />
         </div>

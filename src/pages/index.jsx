@@ -44,7 +44,7 @@ function PagesContent() {
         <Layout currentPageName={currentPage}>
             <Routes>            
                 
-                    <Route path="/" element={<FamilyTree />} />
+                <Route path="/" element={<FamilyTree />} />
                 
                 
                 <Route path="/FamilyTree" element={<FamilyTree />} />

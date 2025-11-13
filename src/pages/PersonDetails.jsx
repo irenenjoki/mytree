@@ -207,7 +207,7 @@ export default function PersonDetails() {
                     <Button 
                       variant="link" 
                       className="p-0 h-auto"
-                      onClick={() => navigate(createPageUrl(`PersonDetails?id=${spouse.id}`))}
+                      onClick={() => navigate(createPageUrl(`PersonDetails?id=${spouse._id}`))}
                     >
                       {spouse.first_name} {spouse.last_name}
                     </Button>
@@ -222,7 +222,7 @@ export default function PersonDetails() {
                         <Button 
                           variant="link" 
                           className="p-0 h-auto text-sm"
-                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${father.id}`))}
+                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${father._id}`))}
                         >
                           {father.first_name} {father.last_name} (Father)
                         </Button>
@@ -233,7 +233,7 @@ export default function PersonDetails() {
                         <Button 
                           variant="link" 
                           className="p-0 h-auto text-sm"
-                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${mother.id}`))}
+                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${mother._id}`))}
                         >
                           {mother.first_name} {mother.last_name} (Mother)
                         </Button>
@@ -246,11 +246,11 @@ export default function PersonDetails() {
                   <div className="space-y-2">
                     <span className="font-medium text-sm">Children:</span>
                     {children.map(child => (
-                      <div key={child.id} className="ml-4">
+                      <div key={child._id} className="ml-4">
                         <Button 
                           variant="link" 
                           className="p-0 h-auto text-sm"
-                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${child.id}`))}
+                          onClick={() => navigate(createPageUrl(`PersonDetails?id=${child._id}`))}
                         >
                           {child.first_name} {child.last_name}
                         </Button>

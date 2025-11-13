@@ -67,10 +67,10 @@ export default function Layout({ children, currentPageName }) {
               </div>
               <div>
                 <h2 className="font-bold text-xl" style={{ color: 'var(--heritage-forest)' }}>
-                  Heritage Tree
+                  Mbari Nganga 
                 </h2>
                 <p className="text-sm opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                  Family Legacy Manager
+                  Our Family Legacy 
                 </p>
               </div>
             </div>
