@@ -14,7 +14,7 @@ export const Person = {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const result = await response.json();
-        return result.person;
+        return result;
        } catch (error) {
         console.error('Error fetching data:', error);
         return [];
@@ -57,7 +57,7 @@ export const Person = {
               throw new Error(`HTTP error! status: ${response.status}`);
             }
             const result = await response.json();
-            return result;
+            return result.person;
            } catch (error) {
             console.error('Error fetching data:', error);
             return [];

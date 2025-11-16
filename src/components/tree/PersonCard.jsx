@@ -8,14 +8,14 @@ import { format } from "date-fns";
 export default function PersonCard({ person, onClick, size = "default" }) {
   const cardSizes = {
     small: "w-32 h-40",
-    default: "w-48 h-64",
-    large: "w-56 h-72"
+    default: "w-40 h-60",
+    large: "w-60 h-70"
   };
 
   const imageSizes = {
     small: "w-16 h-16",
     default: "w-20 h-20", 
-    large: "w-24 h-24"
+    large: "w-20 h-24"
   };
 
   const getAge = () => {
@@ -59,21 +59,23 @@ export default function PersonCard({ person, onClick, size = "default" }) {
               </div>
             )}
           </div>
-
-          {/* Name */}
+      {/* Name */}
+          {
           <div className="mb-2">
             <h3 className="font-bold text-sm leading-tight" style={{ color: 'var(--heritage-forest)' }}>
               {person.first_name} {person.last_name}
             </h3>
             {person.maiden_name && (
               <p className="text-xs opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                née {person.maiden_name}
+               {person.maiden_name}
               </p>
             )}
           </div>
+          }
 
-          {/* Details */}
-          <div className="flex-1 space-y-1">
+          {/* Details 
+          
+          <div className="flex-1 space-y-0.5">
             {person.birth_date && (
               <div className="flex items-center justify-center gap-1 text-xs" style={{ color: 'var(--heritage-sage)' }}>
                 <Calendar className="w-3 h-3" />
@@ -98,7 +100,7 @@ export default function PersonCard({ person, onClick, size = "default" }) {
               </div>
             )}
           </div>
-
+            */}        
           {/* Status Badge */}
           {person.death_date ? (
             <Badge 
@@ -109,7 +111,7 @@ export default function PersonCard({ person, onClick, size = "default" }) {
             </Badge>
           ) : (
             <Badge 
-              className="mt-2 text-xs"
+              className="mt-0.5 text-xs"
               style={{ backgroundColor: 'var(--heritage-gold)', color: 'var(--heritage-forest)' }}
             >
               Living

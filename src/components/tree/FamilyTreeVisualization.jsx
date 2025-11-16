@@ -69,11 +69,11 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
     };
 
     roots.forEach(root => {
-      tree[root.id] = buildNode(root);
+      tree[root._id] = buildNode(root);
     });
 
    
-
+console.log(" === Treee ==== ",tree)
     setFamilyTree(tree);
   };
 
