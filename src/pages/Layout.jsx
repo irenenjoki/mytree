@@ -112,26 +112,30 @@ export default function Layout({ children, currentPageName }) {
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className="border-t p-4" style={{ borderColor: 'var(--heritage-sage)' }}>
-            <div className="flex items-center gap-3">
-              <div 
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: 'var(--heritage-gold)' }}
-              >
-                <span className="font-bold text-sm" style={{ color: 'var(--heritage-forest)' }}>
-                  F
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate" style={{ color: 'var(--heritage-forest)' }}>
-                  Family Admin
-                </p>
-                <p className="text-xs truncate opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                  Preserving heritage
-                </p>
-              </div>
-            </div>
-          </SidebarFooter>
+        <SidebarFooter className="border-t p-4" style={{ borderColor: 'var(--heritage-sage)' }}>
+  <Link 
+    to="/login" 
+    className="flex items-center gap-3 w-full hover:bg-white hover:bg-opacity-10 rounded-lg px-2 py-2 transition-colors duration-200"
+  >
+    <div 
+      className="w-10 h-10 rounded-full flex items-center justify-center"
+      style={{ backgroundColor: 'var(--heritage-gold)' }}
+    >
+      <span className="font-bold text-sm" style={{ color: 'var(--heritage-forest)' }}>
+        F
+      </span>
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="font-medium text-sm truncate" style={{ color: 'var(--heritage-forest)' }}>
+        Family Admin
+      </p>
+      <p className="text-xs truncate opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
+        Preserving heritage
+      </p>
+    </div>
+  </Link>
+</SidebarFooter>
+
         </Sidebar>
 
         <main className="flex-1 flex flex-col">
@@ -139,7 +143,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" />
               <h1 className="text-xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                Mbari Nganga Family Tree
+                Mbari Ya Nganga Family Tree
               </h1>
             </div>
           </header>

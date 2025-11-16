@@ -7,7 +7,8 @@ import PersonDetails from "./PersonDetails";
 import AdminPanel from "./AdminPanel";
 
 import Members from "./Members";
-
+import LoginPage from "./login.jsx";
+import RegisterPage from "./register.jsx";
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 
 const PAGES = {
@@ -19,6 +20,8 @@ const PAGES = {
     AdminPanel: AdminPanel,
     
     Members: Members,
+    LoginPage: LoginPage,
+    RegisterPage: RegisterPage,
     
 }
 
@@ -54,6 +57,8 @@ function PagesContent() {
                 <Route path="/AdminPanel" element={<AdminPanel />} />
                 
                 <Route path="/Members" element={<Members />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
                 
             </Routes>
         </Layout>

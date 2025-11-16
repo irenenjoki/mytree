@@ -1,6 +1,7 @@
 
 const baseApiUrl = import.meta.env.VITE_BASE_API_URL;
 
+console.log("Base API URL =", import.meta.env.VITE_BASE_API_URL);
 
 
 console.log(" Basee api url ",baseApiUrl)
