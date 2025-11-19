@@ -20,6 +20,7 @@ import {
 
 const navigationItems = [
   {
+    className: "font-[Cinzel]",
     title: "Family Tree",
     url: createPageUrl("FamilyTree"),
     icon: TreePine,
@@ -51,14 +52,23 @@ export default function Layout({ children, currentPageName }) {
           --heritage-cream: #fefef9;
           --heritage-ivory: #f8f7f2;
           --heritage-charcoal: #2d3748;
-          --heritage-sage: #6b8e73;
+          --heritage-sage: #48975aff;
+          --heritage-burgandy: #800020;
+          --font-[Cinzel]: 'Cinzel', serif;
         }
       `}</style>
       
       <div className="min-h-screen flex w-full" style={{ backgroundColor: 'var(--heritage-cream)' }}>
         <Sidebar className="border-r" style={{ borderColor: 'var(--heritage-sage)' }}>
           <SidebarHeader className="border-b p-6" style={{ borderColor: 'var(--heritage-sage)' }}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 font-[Cinzel]"
+             style={{
+    textShadow: `
+      0 0 10px rgba(212,175,55,0.9),
+      0 0 20px rgba(212,175,55,0.6),
+      2px 2px 6px rgba(212,175,55,0.9)
+    `
+  }} >
               <div 
                 className="w-10 h-10 rounded-lg flex items-center justify-center shadow-md"
                 style={{ backgroundColor: 'var(--heritage-forest)' }}
@@ -78,7 +88,7 @@ export default function Layout({ children, currentPageName }) {
           
           <SidebarContent className="p-4">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs font-medium uppercase tracking-wider px-2 py-3" style={{ color: 'var(--heritage-sage)' }}>
+              <SidebarGroupLabel className="text-s font-medium uppercase tracking-wider px-2 py-2 underline" style={{ color: 'var(--heritage-sage)' }}>
                 Navigation
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -90,18 +100,19 @@ export default function Layout({ children, currentPageName }) {
                         className={`rounded-xl transition-all duration-300 hover:shadow-md ${
                           location.pathname === item.url 
                             ? 'shadow-md' 
-                            : 'hover:bg-white hover:bg-opacity-60'
+                            : 'hover:bg-yellow-800:bg-opacity-60'
                         }`}
                         style={{
                           backgroundColor: location.pathname === item.url ? 'var(--heritage-forest)' : 'transparent',
-                          color: location.pathname === item.url ? 'white' : 'var(--heritage-charcoal)'
+                          color: location.pathname === item.url ? 'var(--heritage-gold)' : 'var(--heritage-charcoal)'
                         }}
                       >
-                        <Link to={item.url} className="flex items-center gap-4 px-4 py-3">
+                        <Link to={item.url} className="flex items-center gap-4 px-4 py-9">
                           <item.icon className="w-5 h-5" />
                           <div className="flex-1">
-                            <div className="font-medium">{item.title}</div>
-                            <div className="text-xs opacity-70">{item.description}</div>
+                           <div className="font-medium font-[Cinzel]">{item.title}</div>
+<div className="text-l opacity-90 font-[Cinzel]">{item.description}</div>
+
                           </div>
                         </Link>
                       </SidebarMenuButton>

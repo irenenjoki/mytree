@@ -20,12 +20,19 @@ export default function FamilyTree() {
       <div className="container mx-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 
-            className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-current to-current bg-clip-text"
-            style={{ color: 'var(--heritage-forest)' }}
-          >
-            Our Family Heritage
-          </h1>
+       <h1
+  className="text-4xl md:text-5xl font-bold font-[Cinzel] mb-4 text-[var(--heritage-forest)]"
+  style={{
+    textShadow: `
+      0 0 10px rgba(212,175,55,0.9),
+      0 0 20px rgba(212,175,55,0.6),
+      2px 2px 6px rgba(212,175,55,0.9)
+    `
+  }}
+>
+  Our Family Heritage
+</h1>
+
           <p 
             className="text-lg md:text-xl max-w-2xl mx-auto opacity-80"
             style={{ color: 'var(--heritage-charcoal)' }}

@@ -42,7 +42,7 @@ export default function PersonTimeline({ events = [] }) {
   if (sortedEvents.length === 0) {
     return (
       <div className="text-center py-16">
-        <Star className="w-16 h-16 mx-auto mb-4 opacity-30" style={{ color: 'var(--heritage-sage)' }} />
+        <Star className="w-16 h-16 mx-auto mb-4 opacity-80" style={{ color: 'var(--heritage-gold)' }} />
         <h3 className="text-lg font-medium mb-2" style={{ color: 'var(--heritage-forest)' }}>
           No Life Events Yet
         </h3>

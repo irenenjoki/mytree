@@ -156,3 +156,37 @@ button:focus-visible {
     @apply bg-background text-foreground;
   }
 }
+
+.family-tree-container .group::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 1px;
+  background: var(--heritage-sage);
+  /* The line spans from its left edge to the center of the next element */
+  left: 50%;
+  right: 0; 
+}
+
+.family-tree-container .group:last-child::before {
+  /* The last child only connects from the left to its center */
+  right: 50%;
+}
+
+.family-tree-container .group:first-child::before {
+   /* The first child only connects from its center to the right */
+  left: 0;
+}
+
+/* If there is only one child, hide the horizontal connector */
+.family-tree-container .group:only-child::before {
+  display: none;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}

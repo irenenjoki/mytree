@@ -41,29 +41,35 @@ function _getCurrentPage(url) {
 // Create a wrapper component that uses useLocation inside the Router context
 function PagesContent() {
     const location = useLocation();
-    const currentPage = _getCurrentPage(location.pathname);
-    
+    const noLayoutRoutes = ["/login", "/register"];
+
+    const useLayout = !noLayoutRoutes.includes(location.pathname);
+
     return (
-        <Layout currentPageName={currentPage}>
-            <Routes>            
-                
-                <Route path="/" element={<FamilyTree />} />
-                
-                
-                <Route path="/FamilyTree" element={<FamilyTree />} />
-                
-                <Route path="/PersonDetails" element={<PersonDetails />} />
-                
-                <Route path="/AdminPanel" element={<AdminPanel />} />
-                
-                <Route path="/Members" element={<Members />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                
-            </Routes>
-        </Layout>
+        <>
+            {useLayout ? (
+                <Layout>
+                    <Routes>
+                        <Route path="/" element={<FamilyTree />} />
+                        <Route path="/FamilyTree" element={<FamilyTree />} />
+                        <Route path="/PersonDetails" element={<PersonDetails />} />
+                        <Route path="/AdminPanel" element={<AdminPanel />} />
+                        <Route path="/Members" element={<Members />} />
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
+                    </Routes>
+                </Layout>
+            ) : (
+                <Routes>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                </Routes>
+            )}
+        </>
     );
 }
+
+  
 
 export default function Pages() {
     return (

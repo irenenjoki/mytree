@@ -29,15 +29,38 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
     mother_id: "",
     life_events: []
   });
+ 
 
   useEffect(() => {
-    if (person) {
-      setFormData({
-        ...person,
-        life_events: person.life_events || []
-      });
-    }
-  }, [person]);
+  console.log("Person prop changed:", person);
+  if (person) {
+    setFormData({
+      ...person,
+      life_events: person.life_events || []
+    });
+  } else {
+    setFormData({
+      first_name: "",
+      last_name: "",
+      maiden_name: "",
+      birth_date: "",
+      death_date: "",
+      gender: "",
+      profile_image: "",
+      bio: "",
+      birth_place: "",
+      occupation: "",
+      phone: "",
+      email: "",
+      address: "",
+      spouse_id: "",
+      father_id: "",
+      mother_id: "",
+      life_events: []
+    });
+  }
+}, [person]);
+
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -106,7 +129,7 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
   );
 
   const availableMothers = allPeople.filter(p => 
-    p.id !== person?._id && 
+    p._id !== person?._id && 
     p.gender === "female"
   );
 
@@ -291,6 +314,7 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
                   </SelectContent>
                 </Select>
               </div>
+            
               <div>
                 <Label htmlFor="mother">Mother</Label>
                 <Select value={formData.mother_id || ""} onValueChange={(value) => handleInputChange('mother_id', value)}>
@@ -307,6 +331,22 @@ export default function PersonForm({ person, allPeople, onSubmit, onCancel }) {
                   </SelectContent>
                 </Select>
               </div>
+              {/*<div>
+                <Label htmlFor="sibling">sibling</Label>
+                <Select value={formData.sibling_id || ""} onValueChange={(value) => handleInputChange('father_id', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select father" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>No sibling</SelectItem>
+                    {availablesiblings.map(sibling => (
+                      <SelectItem key={sibling._id} value={sibling._id}>
+                        {sibling.first_name} {sibling.last_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>*/}
             </div>
           </div>
 

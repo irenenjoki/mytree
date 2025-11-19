@@ -99,67 +99,71 @@ export default function AdminPanel() {
         </div>
 
         {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="shadow-md">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                    Total Members
-                  </p>
-                  <p className="text-2xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                    {people.length}
-                  </p>
-                </div>
-                <Users className="w-8 h-8" style={{ color: 'var(--heritage-sage)' }} />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-md">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                    Living Members
-                  </p>
-                  <p className="text-2xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                    {people.filter(p => !p.death_date).length}
-                  </p>
-                </div>
-                <div 
-                  className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: 'var(--heritage-gold)' }}
-                >
-                  <span className="text-xs font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                    L
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-md">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm opacity-70" style={{ color: 'var(--heritage-charcoal)' }}>
-                    Generations
-                  </p>
-                  <p className="text-2xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
-                    {/* Calculate based on family depth */}
-                    {Math.max(1, Math.ceil(people.length / 3))}
-                  </p>
-                </div>
-                <div 
-                  className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: 'var(--heritage-sage)' }}
-                >
-                  <span className="text-xs font-bold text-white">G</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+           <div className="grid md:grid-cols-3 gap-6 mb-8">
+          {[{ 
+    title: 'Total Members',
+    value: people.length,
+    icon: <Users className="w-8 h-8" style={{ color: 'var(--heritage-sage)' }} />,
+    bg: null,
+    iconText: null
+  },{
+    title: 'Living Members',
+    value: people.filter(p => !p.death_date).length,
+    icon: null,
+    bg: 'var(--heritage-gold)',
+    iconText: 'L'
+  },{
+    title: 'Generations',
+    value: Math.max(1, Math.ceil(people.length / 3)),
+    icon: null,
+    bg: 'var(--heritage-sage)',
+    iconText: 'G',
+    iconTextColor: 'white'
+  }].map((card, index) => (
+    <Card
+      key={index}
+      className="shadow-lg hover:shadow-2xl transition-transform transform hover:-translate-y-1 duration-300 rounded-xl overflow-hidden"
+      style={{
+        border: '1px solid rgba(212,175,55,0.2)',
+        background: 'linear-gradient(145deg, #ffffff 0%, #f9f6ef 100%)'
+      }}
+    >
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p
+              className="text-sm font-light transition-colors duration-300"
+              style={{ color: 'var(--heritage-charcoal)' }}
+            >
+              {card.title}
+            </p>
+            <p
+              className="text-2xl font-bold transition-colors duration-300"
+              style={{ color: 'var(--heritage-forest)' }}
+            >
+              {card.value}
+            </p>
+          </div>
+          {card.icon || (
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center shadow-inner"
+              style={{
+                backgroundColor: card.bg,
+                boxShadow: `0 0 10px ${card.bg}`
+              }}
+            >
+              <span
+                className="text-xs font-bold"
+                style={{ color: card.iconTextColor || 'var(--heritage-forest)' }}
+              >
+                {card.iconText}
+              </span>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  ))}
         </div>
 
         {/* Form */}

@@ -29,18 +29,15 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
     const peopleMap = new Map(people.map(p => [p._id, p]));
     const childrenMap = new Map();
 
-    // Map children to their parents
     for (const person of people) {
       const parentId = person.father_id || person.mother_id;
       if (parentId) {
         if (!childrenMap.has(parentId)) {
           childrenMap.set(parentId, []);
         }
-        // To handle children linked to either parent, we'll group them under one.
         const primaryParentId = peopleMap.get(person.father_id)?.spouse_id === person.mother_id 
           ? person.father_id 
           : parentId;
-        
         if (!childrenMap.has(primaryParentId)) {
           childrenMap.set(primaryParentId, []);
         }
@@ -48,19 +45,15 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
       }
     }
     
-    // Find roots (no parents in the dataset)
     const roots = people.filter(p => !p.father_id && !p.mother_id);
 
     const buildNode = (person) => {
       const spouse = person.spouse_id ? peopleMap.get(person.spouse_id) : null;
-      
       let directChildren = childrenMap.get(person._id) || [];
-      // If person has a spouse, also get children linked to the spouse
       if (spouse) {
         const spouseChildren = childrenMap.get(spouse.id) || [];
         directChildren = [...new Map([...directChildren, ...spouseChildren].map(item => [item._id, item])).values()];
       }
-
       return {
         person,
         spouse,
@@ -72,8 +65,6 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
       tree[root._id] = buildNode(root);
     });
 
-   
-console.log(" === Treee ==== ",tree)
     setFamilyTree(tree);
   };
 
@@ -88,43 +79,39 @@ console.log(" === Treee ==== ",tree)
         transition={{ duration: 0.3, delay: level * 0.1 }}
         className="flex flex-col items-center"
       >
-        {/* Current Generation (Parents/Spouses) */}
-        <div className="flex items-center">
+        <div className="flex items-center justify-center gap-6 mb-4">
           <PersonCard person={node.person} onClick={onPersonClick} />
+
           {node.spouse && (
             <>
-              {/* Spouse Connector */}
-              <div className="flex items-center px-4" style={{ color: 'var(--heritage-gold)' }}>
-                <Heart className="w-5 h-5" />
-              </div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5 }}
+                className="flex items-center px-1"
+                style={{ color: 'var(--heritage-gold)' }}
+              >
+                <Heart className="w-6 h-6" />
+              </motion.div>
               <PersonCard person={node.spouse} onClick={onPersonClick} />
             </>
           )}
         </div>
 
-        {/* Connectors to Children */}
         {hasChildren && (
           <>
-            {/* Vertical line down from parents */}
-            <div 
-              className="w-px h-8 my-2" 
-              style={{ background: 'var(--heritage-sage)' }}
-            />
-            
-            {/* Children container */}
-            <div className="flex items-start justify-center gap-x-12">
+            <div className="w-px h-10 my-2" style={{ background: 'var(--heritage-sage)', opacity: 0.6 }} />
+
+            <div className="flex items-start justify-center gap-x-16">
               {node.children.map((childNode, index) => (
                 <div key={childNode.person._id} className="flex flex-col items-center relative">
-                  {/* Vertical & Horizontal Connectors */}
-                  <div className="absolute bottom-full w-full h-8 flex flex-col items-center">
-                    <div 
-                      className="w-px h-full" 
-                      style={{ backgroundColor: 'var(--heritage-sage)' }}
-                    />
-                    <div 
+                  <div className="absolute bottom-full w-full h-10 flex flex-col items-center">
+                    <div className="w-px h-full" style={{ backgroundColor: 'var(--heritage-sage)', opacity: 0.5 }} />
+                    <div
                       className="absolute top-0 h-px"
                       style={{
                         backgroundColor: 'var(--heritage-sage)',
+                        opacity: 0.5,
                         left: index === 0 ? '50%' : '0',
                         right: index === node.children.length - 1 ? '50%' : '0',
                         display: node.children.length === 1 ? 'none' : 'block'
@@ -145,7 +132,7 @@ console.log(" === Treee ==== ",tree)
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div 
+          <div
             className="w-12 h-12 rounded-full border-4 border-t-transparent animate-spin mx-auto mb-4"
             style={{ borderColor: 'var(--heritage-forest)' }}
           />
@@ -158,14 +145,14 @@ console.log(" === Treee ==== ",tree)
   if (Object.keys(familyTree).length === 0) {
     return (
       <div className="text-center py-16">
-        <Users 
-          className="w-16 h-16 mx-auto mb-4 opacity-50"
+        <Users
+          className="w-16 h-16 mx-auto mb-4 opacity-40"
           style={{ color: 'var(--heritage-sage)' }}
         />
-        <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--heritage-forest)' }}>
+        <h3 className="text-2xl font-serif font-semibold mb-2" style={{ color: 'var(--heritage-forest)' }}>
           No Family Data Yet
         </h3>
-        <p style={{ color: 'var(--heritage-charcoal)' }}>
+        <p className="text-sm" style={{ color: 'var(--heritage-charcoal)', opacity: 0.8 }}>
           Start building your family tree by adding family members through the admin panel.
         </p>
       </div>
@@ -173,13 +160,17 @@ console.log(" === Treee ==== ",tree)
   }
 
   return (
-    <div className="w-full overflow-auto py-8">
-      <div className="inline-block min-w-full px-8 py-16">
-        <div className="flex flex-col items-center space-y-16">
-          {Object.values(familyTree).map(root => (
-            <FamilyNode key={root.person._id} node={root} />
-          ))}
-        </div>
+    <div
+      className="inline-block min-w-full px-10 py-16 rounded-3xl shadow-xl border backdrop-blur-md"
+      style={{
+        background: 'linear-gradient(145deg, #ffffff 0%, #f9f6ef 100%)',
+        borderColor: 'rgba(212, 175, 55, 0.3)'
+      }}
+    >
+      <div className="flex flex-col items-center space-y-20">
+        {Object.values(familyTree).map(root => (
+          <FamilyNode key={root.person._id} node={root} />
+        ))}
       </div>
     </div>
   );

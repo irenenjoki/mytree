@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Users, Calendar, MapPin, Heart, User } from "lucide-react";
+import { Search, Users, Calendar, MapPin, Heart, User, Group, UserRoundCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -65,9 +65,9 @@ export default function Members() {
         </div>
 
         {/* Search */}
-        <Card className="shadow-md mb-8">
-          <CardContent className="p-6">
-            <div className="relative max-w-md mx-auto">
+        <Card className="shadow-md mb-8 ">
+          <CardContent className="p-6 ">
+            <div className="relative max-w-md mx-auto 'var(--heritage-gold)'">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5" 
                      style={{ color: 'var(--heritage-sage)' }} />
               <Input
@@ -75,7 +75,12 @@ export default function Members() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
+                style={{
+          borderColor: 'var(--heritage-gold)',        // <-- GOLD BORDER
+          color: 'var(--heritage-gold)' 
+        }}
               />
+              
             </div>
           </CardContent>
         </Card>
@@ -109,7 +114,7 @@ export default function Members() {
 
           <Card className="shadow-sm">
             <CardContent className="p-4 text-center">
-              <Heart className="w-8 h-8 mx-auto mb-2" style={{ color: 'var(--heritage-sage)' }} />
+              <Heart className="w-8 h-8 mx-auto mb-2" style={{ color: 'var(--heritage-burgandy)' }} />
               <p className="text-2xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
                 {people.filter(p => p.spouse_id).length}
               </p>
@@ -119,7 +124,7 @@ export default function Members() {
 
           <Card className="shadow-sm">
             <CardContent className="p-4 text-center">
-              <Calendar className="w-8 h-8 mx-auto mb-2" style={{ color: 'var(--heritage-sage)' }} />
+              <UserRoundCheck className="w-8 h-8 mx-auto mb-2" style={{ color: 'var(--heritage-sage)' }} />
               <p className="text-2xl font-bold" style={{ color: 'var(--heritage-forest)' }}>
                 {searchTerm ? filteredPeople.length : people.length}
               </p>
@@ -166,7 +171,7 @@ export default function Members() {
                         ) : (
                           <div 
                             className="w-full h-full flex items-center justify-center"
-                            style={{ backgroundColor: 'var(--heritage-sage)' }}
+                            style={{ backgroundColor: 'var(--heritage-forest)' }}
                           >
                             <User className="w-8 h-8 text-white" />
                           </div>
