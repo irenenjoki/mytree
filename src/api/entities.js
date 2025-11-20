@@ -52,7 +52,7 @@ export const Person = {
                 body: JSON.stringify(personData)
             };
            
-            const response = await fetch(`${baseApiUrl}/persons`,requestOptions);
+            const response = await fetch(`${baseApiUrl}/person`,requestOptions);
             if (!response.ok) {
               throw new Error(`HTTP error! status: ${response.status}`);
             }
@@ -66,7 +66,7 @@ export const Person = {
     },
     async delete(personId){
         try {
-            const response = await fetch(`${baseApiUrl}/persons/${personId}`,{ method: 'DELETE'});
+            const response = await fetch(`${baseApiUrl}/person/${personId}`,{ method: 'DELETE'});
             if (!response.ok) {
               throw new Error(`HTTP error! status: ${response.status}`);
             }
