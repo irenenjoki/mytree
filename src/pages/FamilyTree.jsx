@@ -45,14 +45,15 @@ export default function FamilyTree() {
           background: 'linear-gradient(135deg, #fefef9 0%, #f8f7f2 100%)' // Soft paper-like background
         }}
       >
-        {/* Subtle decorative corner element (optional) */}
-        <div 
-            className="absolute top-0 right-0 w-44 h-40 opacity-40 pointer-events-none"
-            style={{ 
-                clipPath: 'polygon(100% 0, 0% 100%, 100% 100%)',
-                backgroundColor: 'var(--heritage-forest, #1a4d3a)'
-            }}
-        />
+        
+        {/* Subtle decorative corner element  */}
+<div
+  className="absolute top-0 left-0 w-40 h-44 opacity-40 pointer-events-none"
+  style={{
+    clipPath: 'polygon(0 0, 100% 0, 0 100%)', 
+    backgroundColor: 'var(--heritage-forest, #1a4d3a)'
+  }}
+/>
 
         <div className="container mx-auto px-6 py-12 md:py-16">
           
