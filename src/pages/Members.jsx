@@ -74,7 +74,6 @@ export default function Members() {
 
   const loadPeople = async () => {
     try {
-      // Assuming Person.list supports pagination/limit in a real scenario
       const allPeople = await Person.list("-created_date");
       setPeople(allPeople);
     } catch (error) {

@@ -167,7 +167,6 @@ export default function AdminPanel() {
           </Button>
         </motion.div>
 
-        {/* Stats Cards (Visual only, no logic change) */}
         <div className="grid md:grid-cols-3 gap-8 mb-12">
           {statCards.map((card, index) => (
             <motion.div
@@ -207,7 +206,7 @@ export default function AdminPanel() {
           ))}
         </div>
 
-        {/* Form Section (Unchanged) */}
+        {/* Form Section  */}
         <AnimatePresence>
           {showForm && (
             <motion.div
@@ -235,7 +234,7 @@ export default function AdminPanel() {
           )}
         </AnimatePresence>
 
-        {/* Search Bar (Unchanged) */}
+        {/* Search Bar  */}
         <Card className="shadow-xl mb-12 rounded-2xl border" style={{ borderColor: 'var(--heritage-sage)' }}>
           <CardContent className="p-5 md:p-6">
             <div className="relative">
@@ -287,7 +286,6 @@ export default function AdminPanel() {
                   exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
                   transition={{ duration: 0.4, delay: index * 0.03, ease: "easeOut" }}
                   
-                  // *** NEXT-LEVEL CARD STYLING & INTERACTIVITY ***
                   className="relative group cursor-pointer" 
                   whileHover={{ 
                     scale: 1.05, 
@@ -342,7 +340,7 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* Empty State / No Results (Unchanged) */}
+        {/* Empty State */}
         {filteredPeople.length === 0 && !loading && (
           <div className="text-center py-20 rounded-2xl border border-dashed"
                style={{ borderColor: 'rgba(var(--heritage-sage-rgb), 0.5)', backgroundColor: 'rgba(255,255,255,0.5)' }}>

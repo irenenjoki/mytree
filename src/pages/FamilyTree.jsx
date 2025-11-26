@@ -36,7 +36,6 @@ export default function FamilyTree() {
 
   return (
     <>
-      {/* Inject animation styles into the DOM for use in Tailwind classes */}
       <style>{headerAnimation}</style>
       
       <div 
