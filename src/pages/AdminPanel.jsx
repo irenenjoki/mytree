@@ -3,11 +3,10 @@ import { Person } from "@/api/entities";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Users, Edit, Trash2, BookText } from "lucide-react"; 
+import { Plus, Search, Users, Edit, Trash2, BookText,ScrollText,Apple,Link  } from "lucide-react"; 
 import PersonForm from "../components/admin/PersonForm";
 import PersonCard from "../components/tree/PersonCard";
 import { motion, AnimatePresence } from "framer-motion";
-
 // --- Helper Component: Animated Stat Card Icon (Unchanged, included for completeness) ---
 const AnimatedStatIcon = ({ icon, bg, iconText, iconTextColor }) => (
   <motion.div
@@ -92,7 +91,7 @@ export default function AdminPanel() {
     person.birth_date?.includes(searchTerm)
   );
 
-  // --- Stats Card Data (Unchanged, included for completeness) ---
+  // --- Stats Card Data  ---
   const statCards = [
     {
       title: 'Total Members',
@@ -105,7 +104,7 @@ export default function AdminPanel() {
     {
       title: 'Living Individuals',
       value: people.filter(p => !p.death_date).length,
-      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-gold)' }}>🌱</span>,
+      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-gold)' }}><Apple size={50} /></span>,
       bg: 'rgba(255, 248, 225, 0.8)',
       borderColor: 'var(--heritage-gold)',
       gradient: 'linear-gradient(135deg, #fff8e1 0%, #f7e6c9 100%)'
@@ -113,7 +112,7 @@ export default function AdminPanel() {
     {
       title: 'Estimated Generations',
       value: Math.max(1, Math.ceil(people.length / 4)),
-      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-sage)' }}>🔗</span>,
+      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-sage)' }}><Link size={50} /></span>,
       bg: 'rgba(233, 241, 247, 0.8)',
       borderColor: 'var(--heritage-sage)',
       gradient: 'linear-gradient(135deg, #e9f1f7 0%, #d9e5ec 100%)'
@@ -134,7 +133,6 @@ export default function AdminPanel() {
     <div
       className="min-h-screen relative p-4"
       style={{
-        background: 'linear-gradient(135deg, #fefef9 0%, #f8f7f2 100%)',
         backgroundImage: `url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.1' fill-rule='evenodd'%3E%3Cpath d='M0 0h3v3H0V0zm3 3h3v3H3V3z'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(135deg, #fefef9 0%, #f8f7f2 100%)`,
         backgroundSize: '6px 6px'
       }}
@@ -151,7 +149,7 @@ export default function AdminPanel() {
         >
           <div>
             <h1 className="text-5xl font-extrabold tracking-tight flex items-center" style={{ color: 'var(--heritage-forest)' }}>
-              Family Legacy Hub <span className="ml-4 text-4xl transform rotate-12 origin-bottom">📜</span>
+              Family Legacy Hub <span className="ml-4 text-4xl transform rotate-12 origin-bottom"><ScrollText size={50} /></span>
             </h1>
             <p className="opacity-75 mt-2 text-lg" style={{ color: 'var(--heritage-charcoal)' }}>
               A meticulously crafted panel for managing your ancestral records.

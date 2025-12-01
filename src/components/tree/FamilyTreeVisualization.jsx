@@ -105,9 +105,9 @@ export default function FamilyTreeVisualization({ onPersonClick }) {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="flex items-center px-1"
-                style={{ color: 'var(--heritage-gold, #D4AF37)' }}
+                style={{ color: 'var(--heritage-burgandy, )' }}
               >
-                <Heart className="w-6 h-6 shrink-0" strokeWidth={1.5} />
+                <Heart className="w-6 h-6 shrink-0" strokeWidth={3} />
               </motion.div>
               <PersonCard person={node.spouse} onClick={onPersonClick} />
             </>
