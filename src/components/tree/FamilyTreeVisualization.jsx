@@ -1,199 +1,236 @@
-import React, { useState, useEffect } from "react";
+// src/components/tree/FamilyTreeVisualization.jsx
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Person } from "@/api/entities";
 import PersonCard from "./PersonCard";
-import { motion } from "framer-motion";
-import { Users, Heart } from "lucide-react";
+import { Heart, Users, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 
-// Assuming these styles are defined in your global CSS/Tailwind Config:
-// --heritage-gold (e.g., #D4AF37)
-// --heritage-sage (e.g., #88A288)
-// --heritage-forest (e.g., #224322)
-// --heritage-charcoal (e.g., #333333)
-
-// **Start of Improved Component**
 export default function FamilyTreeVisualization({ onPersonClick }) {
-  const [people, setPeople] = useState([]);
-  const [familyTree, setFamilyTree] = useState({});
+  const [familyTree, setFamilyTree] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [collapsedNodes, setCollapsedNodes] = useState(new Set());
 
-  // ... (loadFamilyData and buildFamilyTree functions remain the same) ...
+  const containerRef = useRef(null);
+  const [scale, setScale] = useState(1);
+  const [translateX, setTranslateX] = useState(0);
+  const [translateY, setTranslateY] = useState(0);
+  const [isPanning, setIsPanning] = useState(false);
+  const panStartRef = useRef({ x: 0, y: 0 });
+
+  const linkColor = "#88A288";
+
+  /* -------------------- Load Family Data -------------------- */
   useEffect(() => {
     loadFamilyData();
   }, []);
 
   const loadFamilyData = async () => {
     try {
-      // Placeholder for your actual API call
-      const allPeople = await Person.list(); 
-      setPeople(allPeople);
+      const allPeople = await Person.list();
       buildFamilyTree(allPeople);
-    } catch (error) {
-      console.error("Error loading family data:", error);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // Assuming 'Person' entity has properties like _id, father_id, mother_id, spouse_id
   const buildFamilyTree = (people) => {
-    const tree = {};
     const peopleMap = new Map(people.map(p => [p._id, p]));
     const childrenMap = new Map();
 
-    // Group children by parent (simplified for example)
-    for (const person of people) {
-      if (person.father_id) {
-        if (!childrenMap.has(person.father_id)) childrenMap.set(person.father_id, []);
-        childrenMap.get(person.father_id).push(person);
-      }
-      if (person.mother_id) {
-        if (!childrenMap.has(person.mother_id)) childrenMap.set(person.mother_id, []);
-        // Avoid adding the same child twice if parents are a couple.
-        // The current buildNode logic handles this by merging later, but a proper
-        // tree structure should consolidate children under the *couple* or *primary* parent.
-      }
-    }
-    
-    // Determine roots (people with no recorded parents)
-    const roots = people.filter(p => !p.father_id && !p.mother_id);
+    people.forEach(p =>
+      p.relationships?.forEach(r => {
+        if (r.type.includes("child")) {
+          if (!childrenMap.has(p._id)) childrenMap.set(p._id, []);
+          childrenMap.get(p._id).push(r.person_id);
+        }
+      })
+    );
 
-    const buildNode = (person) => {
-      const spouse = person.spouse_id ? peopleMap.get(person.spouse_id) : null;
-      let directChildren = childrenMap.get(person._id) || [];
+    const rendered = new Set();
 
-      // Merge children from both parents if a spouse exists and is also a parent
-      if (spouse) {
-        const spouseChildren = childrenMap.get(spouse._id) || [];
-        // Consolidate children, removing duplicates if they appear in both lists
-        directChildren = [...new Map([...directChildren, ...spouseChildren].map(item => [item._id, item])).values()];
-      }
-      
+    const buildNode = (id) => {
+      if (rendered.has(id)) return null;
+      const person = peopleMap.get(id);
+      if (!person) return null;
+
+      const spouseRel = person.relationships?.find(r =>
+        ["spouse", "partner"].includes(r.type) && !r.type.includes("ex")
+      );
+      const spouse = spouseRel ? peopleMap.get(spouseRel.person_id) : null;
+
+      rendered.add(id);
+      if (spouse) rendered.add(spouse._id);
+
+      const childIds = new Set([
+        ...(childrenMap.get(id) || []),
+        ...(spouse ? childrenMap.get(spouse._id) || [] : [])
+      ]);
+
+      const rawChildren = [...childIds]
+        .map(cid => buildNode(cid))
+        .filter(Boolean);
+
       return {
+        id,
         person,
         spouse,
-        children: directChildren.map(child => buildNode(child)).filter(Boolean)
+        children: collapsedNodes.has(id) ? [] : rawChildren,
+        hasChildren: rawChildren.length > 0,
+        isCollapsed: collapsedNodes.has(id),
       };
     };
 
-    roots.forEach(root => {
-      tree[root._id] = buildNode(root);
-    });
+    const childSet = new Set();
+    people.forEach(p =>
+      p.relationships?.forEach(r => r.type.includes("child") && childSet.add(r.person_id))
+    );
 
-    setFamilyTree(tree);
+    setFamilyTree(
+      people
+        .filter(p => !childSet.has(p._id))
+        .map(p => buildNode(p._id))
+        .filter(Boolean)
+    );
   };
 
-  // **Improved FamilyNode Component**
-  const FamilyNode = ({ node, level = 0 }) => {
-    if (!node) return null;
-    const hasChildren = node.children && node.children.length > 0;
-    const linkColor = 'var(--heritage-sage, #88A288)'; // Fallback color
+  useEffect(() => {
+    if (!loading) loadFamilyData();
+  }, [collapsedNodes]);
 
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: level * 0.1 }}
-        className="flex flex-col items-center"
-      >
-        {/* Parent / Couple Display */}
-        <div className="flex items-center justify-center gap-8 mb-4">
-          <PersonCard person={node.person} onClick={onPersonClick} />
+  const toggleCollapse = (id) => {
+    setCollapsedNodes(prev => {
+      const s = new Set(prev);
+      s.has(id) ? s.delete(id) : s.add(id);
+      return s;
+    });
+  };
+useEffect(() => {
+  const container = containerRef.current;
+  if (!container) return;
+  const bounds = container.getBoundingClientRect();
+  // estimate scale to fit horizontal width
+  const estimatedWidth = familyTree.length * 700; // approx width per root
+  const newScale = Math.min(1, bounds.width / estimatedWidth);
+  setScale(newScale);
+}, [familyTree]);
+
+  /* -------------------- Zoom / Pan -------------------- */
+  const handleWheel = useCallback((e) => {
+    e.preventDefault();
+    setScale(s => Math.max(0.4, Math.min(3, s * (e.deltaY > 0 ? 0.9 : 1.1))));
+  }, []);
+
+  const handleMouseDown = (e) => {
+    // Start panning only if not clicking on a PersonCard or interactive element
+    if (e.target.closest(".person-card-wrapper, button")) return;
+    setIsPanning(true);
+    panStartRef.current = { x: e.clientX - translateX, y: e.clientY - translateY };
+  };
+
+  const handleMouseMove = (e) => {
+    if (isPanning) {
+      setTranslateX(e.clientX - panStartRef.current.x);
+      setTranslateY(e.clientY - panStartRef.current.y);
+    }
+  };
+
+  const handleMouseUp = () => setIsPanning(false);
+
+  /* -------------------- Family Node -------------------- */
+  const FamilyNode = ({ node }) => (
+    <div className="flex flex-col items-center relative">
+      {/* Couple Group */}
+      <div className="relative border-2 rounded-2xl px-8 pt-8 pb-10" style={{ borderColor: linkColor }}>
+        <div className="flex items-center gap-10">
+          <div className="shadow-xl rounded-xl person-card-wrapper">
+            <PersonCard person={node.person} onClick={onPersonClick} />
+          </div>
 
           {node.spouse && (
             <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex items-center px-1"
-                style={{ color: 'var(--heritage-burgandy, )' }}
-              >
-                <Heart className="w-6 h-6 shrink-0" strokeWidth={3} />
-              </motion.div>
-              <PersonCard person={node.spouse} onClick={onPersonClick} />
+              <Heart className="w-8 h-8" fill="#e89a9a" stroke="#d47a7a" />
+              <div className="shadow-xl rounded-xl person-card-wrapper">
+                <PersonCard person={node.spouse} onClick={onPersonClick} />
+              </div>
             </>
           )}
         </div>
 
-        {/* Children Connectors */}
-        {hasChildren && (
-          <>
-            {/* Vertical line connecting to children row */}
-            <div className="w-px h-10 my-1" style={{ backgroundColor: linkColor, opacity: 0.8 }} />
-
-            {/* Horizontal line and children nodes */}
-            <div className="flex items-start justify-center pt-2 relative">
-              
-              {/* Horizontal line connecting all children - positioned absolutely or as a background */}
-              {/* This technique is simpler for variable-width children */}
-              <div 
-                  className="absolute top-0 h-px w-full" 
-                  style={{ backgroundColor: linkColor, opacity: 0.8, left: 0, right: 0 }} 
-              />
-
-
-              {node.children.map((childNode, index) => (
-                <div 
-                    key={childNode.person._id} 
-                    className="flex flex-col items-center relative mx-8" // Add horizontal margin for spacing
-                >
-                  {/* Vertical line dropping to the current child node */}
-                  <div className="w-px h-3" style={{ backgroundColor: linkColor, opacity: 0.8, marginTop: '-3px' }} /> 
-                  
-                  <FamilyNode node={childNode} level={level + 1} />
-                </div>
-              ))}
-            </div>
-          </>
+        {node.hasChildren && !node.isCollapsed && (
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[3px] h-10" style={{ backgroundColor: linkColor }} />
         )}
-      </motion.div>
-    );
-  };
-  // **End of Improved FamilyNode Component**
+      </div>
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div
-            className="w-12 h-12 rounded-full border-4 border-t-transparent animate-spin mx-auto mb-4"
-            style={{ borderColor: 'var(--heritage-forest, #224322)' }}
-          />
-          <p style={{ color: 'var(--heritage-charcoal, #333333)' }}>Loading family tree...</p>
+      {/* Children */}
+      {node.hasChildren && (
+        <div className="mt-10 w-full flex flex-col items-center">
+          <button
+            onClick={(e) => {
+              e.stopPropagation(); // prevent panning
+              toggleCollapse(node.id);
+            }}
+            className="mb-6 text-lg font-semibold underline opacity-90 hover:opacity-100"
+          >
+            {node.isCollapsed ? "Expand lineage" : "Collapse lineage"}
+          </button>
+
+          {!node.isCollapsed && (
+            <>
+              <div className="relative w-full h-[3px]" style={{ backgroundColor: linkColor }} />
+              <div className="flex gap-24 mt-10">
+                {node.children.map(child => (
+                  <div key={child.id} className="relative">
+                    <div className="absolute left-1/2 -translate-x-1/2 -top-10 w-[3px] h-10" style={{ backgroundColor: linkColor }} />
+                    <FamilyNode node={child} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
 
-  if (Object.keys(familyTree).length === 0) {
+  /* -------------------- Render -------------------- */
+  if (loading) return <div className="h-screen flex items-center justify-center">Loading…</div>;
+
+  if (!familyTree.length)
     return (
-      <div className="text-center py-16">
-        <Users
-          className="w-16 h-16 mx-auto mb-4 opacity-40"
-          style={{ color: 'var(--heritage-sage, #88A288)' }}
-        />
-        <h3 className="text-2xl font-serif font-semibold mb-2" style={{ color: 'var(--heritage-forest, #224322)' }}>
-          No Family Data Yet
-        </h3>
-        <p className="text-sm" style={{ color: 'var(--heritage-charcoal, #333333)', opacity: 0.8 }}>
-          Start building your family tree by adding family members through the admin panel.
-        </p>
+      <div className="text-center py-32">
+        <Users className="w-24 h-24 mx-auto opacity-30" />
+        <p className="mt-6">Add family members to begin.</p>
       </div>
     );
-  }
 
-  // **Outer Container with Enhanced Styling**
   return (
     <div
-      className="inline-block min-w-full px-12 py-16 rounded-[2rem] shadow-2xl border-2 transition-all duration-500 ease-in-out"
-      style={{
-        background: 'linear-gradient(145deg, #ffffff 0%, #fcfaf7 100%)', // Lighter, warmer gradient
-        borderColor: 'rgba(212, 175, 55, 0.5)', // Slightly stronger gold border
-      }}
+      ref={containerRef}
+      className="relative w-full h-screen overflow-hidden bg-[#f4f5f2]"
+      onWheel={handleWheel}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      style={{ cursor: isPanning ? "grabbing" : "grab" }}
     >
-      <div className="flex flex-col items-center space-y-16"> {/* Reduced space-y for tighter packing */}
-        {Object.values(familyTree).map(root => (
-          <FamilyNode key={root.person._id} node={root} />
-        ))}
+      {/* Zoom / Reset Controls */}
+      <div className="absolute top-6 right-6 bg-white rounded-xl shadow-lg p-2 flex flex-col gap-2 z-50">
+        <button onClick={() => setScale(s => s * 1.2)}><ZoomIn /></button>
+        <button onClick={() => setScale(s => s / 1.2)}><ZoomOut /></button>
+        <button onClick={() => { setScale(1); setTranslateX(0); setTranslateY(0); }}><Maximize2 /></button>
+      </div>
+
+      {/* Family Tree */}
+      <div
+        className="absolute inset-0 flex justify-center items-start pt-12"
+        style={{ transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`, transformOrigin: "top center" }}
+      >
+        <div className="flex gap-40">
+          {familyTree.map((root, i) => (
+            <FamilyNode key={i} node={root} />
+          ))}
+        </div>
       </div>
     </div>
   );

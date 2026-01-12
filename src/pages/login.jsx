@@ -28,7 +28,7 @@ export default function LoginPage() {
     // Dummy login logic
     // NOTE: Changed button type back to 'submit' to run this handler
     if (email === "admin@example.com" && password === "password") {
-      navigate("/"); // redirect to homepage or dashboard
+      navigate("/FamilyTree"); // redirect to homepage or dashboard
     } else {
       setError("Invalid email or password");
     }

@@ -38,6 +38,7 @@ const navigationItems = [
     icon: Settings,
     description: "Manage family data"
   },
+   
 ];
 
 export default function Layout({ children, currentPageName }) {
@@ -73,8 +74,9 @@ export default function Layout({ children, currentPageName }) {
                 className="w-10 h-10 rounded-lg flex items-center justify-center shadow-md"
                 style={{ backgroundColor: 'var(--heritage-forest)' }}
               >
-                <Crown className="w-6 h-6" style={{ color: 'var(--heritage-gold)' }} />
-              </div>
+<Link to="/LandingPage" className="inline-flex">
+  <Crown className="w-6 h-6" style={{ color: "var(--heritage-gold)" }} />
+</Link>              </div>
               <div>
                 <h2 className="font-bold text-xl" style={{ color: 'var(--heritage-forest)' }}>
                   Mbari Nganga 

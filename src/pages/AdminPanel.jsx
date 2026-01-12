@@ -104,7 +104,7 @@ export default function AdminPanel() {
     {
       title: 'Living Individuals',
       value: people.filter(p => !p.death_date).length,
-      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-gold)' }}><Apple size={50} /></span>,
+      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-gold)' }}><Apple size={40} /></span>,
       bg: 'rgba(255, 248, 225, 0.8)',
       borderColor: 'var(--heritage-gold)',
       gradient: 'linear-gradient(135deg, #fff8e1 0%, #f7e6c9 100%)'
@@ -112,7 +112,7 @@ export default function AdminPanel() {
     {
       title: 'Estimated Generations',
       value: Math.max(1, Math.ceil(people.length / 4)),
-      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-sage)' }}><Link size={50} /></span>,
+      icon: <span className="text-xl font-bold" style={{ color: 'var(--heritage-sage)' }}><Link size={40} /></span>,
       bg: 'rgba(233, 241, 247, 0.8)',
       borderColor: 'var(--heritage-sage)',
       gradient: 'linear-gradient(135deg, #e9f1f7 0%, #d9e5ec 100%)'
