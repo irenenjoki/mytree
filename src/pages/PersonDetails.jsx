@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   ArrowLeft, User, Calendar, MapPin, Briefcase, Phone, Mail, Home, Heart,
-  Lock, Users, Mail as MailIcon, EyeOff, Archive
+  Lock, Users, Mail as MailIcon, EyeOff, Archive, RefreshCw, HeartOff
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -21,6 +21,7 @@ export default function PersonDetails() {
   const navigate = useNavigate();
   const [person, setPerson] = useState(null);
   const [spouse, setSpouse] = useState(null);
+  const [exSpouse, setExSpouse] = useState(null); // Explicitly track divorced connection
   const [father, setFather] = useState(null);
   const [mother, setMother] = useState(null);
   const [children, setChildren] = useState([]);
@@ -39,6 +40,7 @@ export default function PersonDetails() {
     if (personId) {
       setPerson(null);
       setSpouse(null);
+      setExSpouse(null);
       setFather(null);
       setMother(null);
       setChildren([]);
@@ -58,22 +60,35 @@ export default function PersonDetails() {
         return;
       }
 
-      // If person is archived, still load but we'll show a message
       setPerson(currentPerson);
 
-      // Spouse (legacy + new relationships)
+      // --- Spouse & Ex-Spouse Logic ---
       let foundSpouse = null;
+      let foundExSpouse = null;
+
+      // Check legacy field first
       if (currentPerson.spouse_id) {
         foundSpouse = allPeople.find(p => p._id === currentPerson.spouse_id);
       } else {
+        // Find active spouse/partner
         const spouseRel = currentPerson.relationships?.find(r => 
-          ["spouse", "ex_spouse", "partner"].includes(r.type)
+          ["spouse", "partner"].includes(r.type)
         );
+        // Find divorced/ex-spouse
+        const exSpouseRel = currentPerson.relationships?.find(r => 
+          ["ex_spouse", "divorced"].includes(r.type)
+        );
+
         if (spouseRel) {
           foundSpouse = allPeople.find(p => p._id === spouseRel.person_id);
         }
+        if (exSpouseRel) {
+          foundExSpouse = allPeople.find(p => p._id === exSpouseRel.person_id);
+        }
       }
+      
       if (foundSpouse) setSpouse(foundSpouse);
+      if (foundExSpouse) setExSpouse(foundExSpouse);
 
       // Parents
       const f = allPeople.find(p => p._id === currentPerson.father_id) ||
@@ -123,22 +138,24 @@ export default function PersonDetails() {
       case "parents": return { father, mother };
       case "siblings": return { siblings };
       case "children": return { children };
-      case "spouse": return { spouse };
+      case "spouse": return { spouse, exSpouse };
       case "living": return {
         father: father && !father.death_date ? father : null,
         mother: mother && !mother.death_date ? mother : null,
         siblings: siblings.filter(s => !s.death_date),
         children: children.filter(c => !c.death_date),
-        spouse: spouse && !spouse.death_date ? spouse : null
+        spouse: spouse && !spouse.death_date ? spouse : null,
+        exSpouse: exSpouse && !exSpouse.death_date ? exSpouse : null
       };
       case "deceased": return {
         father: father && father.death_date ? father : null,
         mother: mother && mother.death_date ? mother : null,
         siblings: siblings.filter(s => s.death_date),
         children: children.filter(c => c.death_date),
-        spouse: spouse && spouse.death_date ? spouse : null
+        spouse: spouse && spouse.death_date ? spouse : null,
+        exSpouse: exSpouse && exSpouse.death_date ? exSpouse : null
       };
-      default: return { spouse, father, mother, siblings, children };
+      default: return { spouse, exSpouse, father, mother, siblings, children };
     }
   };
 
@@ -154,20 +171,32 @@ export default function PersonDetails() {
     setIsInviteOpen(false);
   };
 
-  // === ARCHIVE FEATURE ===
   const handleArchive = async () => {
     if (window.confirm(
       "Archive this profile?\n\n" +
       "This person will be hidden from the family tree and search results, " +
-      "but all data will be preserved and can be restored later by an administrator."
+      "but all data will be preserved."
     )) {
       try {
         await Person.update(person._id, { is_archived: true });
         alert("Profile archived successfully.");
-        navigate(createPageUrl("FamilyTree"));
+        loadPersonDetails(person._id);
       } catch (err) {
         console.error("Failed to archive:", err);
-        alert("Failed to archive profile. Please try again.");
+        alert("Failed to archive profile.");
+      }
+    }
+  };
+
+  const handleUnarchive = async () => {
+    if (window.confirm("Restore this profile to the family tree?")) {
+      try {
+        await Person.update(person._id, { is_archived: false });
+        alert("Profile restored successfully.");
+        loadPersonDetails(person._id);
+      } catch (err) {
+        console.error("Failed to restore:", err);
+        alert("Failed to restore profile.");
       }
     }
   };
@@ -185,7 +214,6 @@ export default function PersonDetails() {
 
   if (!person) return <div className="text-center py-16">Person not found</div>;
 
-  // If archived, show minimal view
   if (person.is_archived) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #fefef9 0%, #f8f7f2 100%)' }}>
@@ -196,16 +224,21 @@ export default function PersonDetails() {
               Profile Archived
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-center space-y-4">
+          <CardContent className="text-center space-y-6">
             <p className="text-lg">
               <strong>{person.first_name} {person.last_name}</strong> has been archived.
             </p>
             <p className="text-muted-foreground">
-              This profile is no longer visible in the family tree but has been preserved for historical purposes.
+              This profile is currently hidden from the family tree but the data is preserved.
             </p>
-            <Button onClick={() => navigate(createPageUrl("FamilyTree"))} variant="outline">
-              Return to Family Tree
-            </Button>
+            <div className="flex flex-col gap-3">
+              <Button onClick={handleUnarchive} className="flex items-center justify-center gap-2" style={{ backgroundColor: 'var(--heritage-forest)' }}>
+                <RefreshCw className="w-4 h-4" /> Restore Profile
+              </Button>
+              <Button onClick={() => navigate(createPageUrl("FamilyTree"))} variant="outline">
+                Return to Family Tree
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -215,7 +248,7 @@ export default function PersonDetails() {
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #fefef9 0%, #f8f7f2 100%)' }}>
       <div className="container mx-auto px-6 py-8">
-        {/* Header with Archive Button */}
+        {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-12">
           <div className="flex items-center gap-4">
             <Button
@@ -243,7 +276,6 @@ export default function PersonDetails() {
           </div>
 
           <div className="flex gap-4">
-            {/* Archive Button */}
             <Button
               variant="destructive"
               onClick={handleArchive}
@@ -253,7 +285,6 @@ export default function PersonDetails() {
               Archive Profile
             </Button>
 
-            {/* Invite Button */}
             <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center gap-2" style={{ backgroundColor: 'var(--heritage-forest)' }}>
@@ -305,9 +336,8 @@ export default function PersonDetails() {
           </div>
         )}
 
-        {/* Rest of the page remains the same */}
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Profile Card and Family Connections */}
+          {/* Profile Card & Family Connections */}
           <div className="lg:col-span-1 space-y-6">
             <Card className="shadow-xl overflow-hidden rounded-2xl">
               <CardContent className="p-0">
@@ -378,7 +408,6 @@ export default function PersonDetails() {
               </CardContent>
             </Card>
 
-            {/* Family Connections */}
             <Card className="shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between pb-4">
                 <CardTitle style={{ color: 'var(--heritage-forest)' }}>Family Connections</CardTitle>
@@ -398,11 +427,22 @@ export default function PersonDetails() {
                 </Select>
               </CardHeader>
               <CardContent className="space-y-5">
+                {/* Active Spouse Display */}
                 {filtered.spouse && (
                   <div className="flex items-center gap-3">
                     <Heart className="w-5 h-5 text-rose-500" />
                     <Button variant="link" className="p-0 text-base font-medium" onClick={() => navigate(createPageUrl(`PersonDetails?id=${filtered.spouse._id}`))}>
                       {filtered.spouse.first_name} {filtered.spouse.last_name} (Spouse)
+                    </Button>
+                  </div>
+                )}
+
+                {/* Divorced Connection Display */}
+                {filtered.exSpouse && (
+                  <div className="flex items-center gap-3">
+                    <HeartOff className="w-5 h-5 text-gray-400" />
+                    <Button variant="link" className="p-0 text-base font-medium text-gray-500 italic" onClick={() => navigate(createPageUrl(`PersonDetails?id=${filtered.exSpouse._id}`))}>
+                      {filtered.exSpouse.first_name} {filtered.exSpouse.last_name} (Divorced)
                     </Button>
                   </div>
                 )}
@@ -454,7 +494,7 @@ export default function PersonDetails() {
             </Card>
           </div>
 
-          {/* Tabs - Life Story & Details */}
+          {/* Life Story & Details Tabs */}
           <div className="lg:col-span-2 space-y-6">
             <Tabs defaultValue="lifestory" className="w-full">
               <TabsList className="grid w-full grid-cols-2 rounded-xl bg-white shadow-md">

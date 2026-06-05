@@ -2,7 +2,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { TreePine, Users, Settings, Crown } from "lucide-react";
+import { TreePine, Users, Settings, Crown, Calendar } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -38,6 +38,13 @@ const navigationItems = [
     icon: Settings,
     description: "Manage family data"
   },
+   {
+    title: "Events",
+    url: createPageUrl("events"),
+    icon: Calendar,
+    description: "Family gatherings and events"
+  },
+  
    
 ];
 

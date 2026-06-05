@@ -7,6 +7,7 @@ import LoginPage from "./login.jsx";
 import RegisterPage from "./register.jsx";
 import LandingPage from "./landingpage.jsx";
 import Gurantee from "./gurantee.jsx";
+import Events from "./events.jsx";
 import {
   BrowserRouter as Router,
   Routes,
@@ -32,6 +33,7 @@ export default function Pages() {
           <Route path="/PersonDetails" element={<PersonDetails />} />
           <Route path="/AdminPanel" element={<AdminPanel />} />
           <Route path="/Members" element={<Members />} />
+          <Route path="/events" element={<Events />} />
         </Route>
 
         {/*  ROUTES WITHOUT SIDEBAR */}
